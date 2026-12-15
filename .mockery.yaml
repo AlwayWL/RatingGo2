@@ -1,0 +1,10 @@
+template: testify
+packages:
+  github.com/AlwayWL/RatingGo/internal/services/ratingsService:
+    interfaces:
+      VoteStorage:
+        config:
+          dir: "{{.InterfaceDir}}"
+          filename: mock_vote_storage_test.go
+          pkgname: ratingsService
+          structname: MockVoteStorage

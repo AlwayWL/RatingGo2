@@ -1,0 +1,16 @@
+database:
+  host: 127.0.0.1
+  port: 55433
+  username: admin
+  password: admin
+  name: film_ratings
+  ssl_mode: disable
+
+kafka:
+  host: 127.0.0.1
+  port: 59093
+  rating_submitted_topic_name: rating-submitted
+
+redis_addr: 127.0.0.1:56380
+ratings_addr: "127.0.0.1:50051"
+ratings_target: 127.0.0.1:50051

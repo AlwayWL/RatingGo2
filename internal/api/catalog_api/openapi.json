@@ -1,0 +1,679 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Каталог фильмов",
+    "version": "1.0",
+    "description": "[Войти в каталог](/login) в другой вкладке. Swagger UI использует сессию этого браузера. Try it out → Execute отправляет настоящий запрос. Голос можно сохранить один раз."
+  },
+  "paths": {
+    "/login": {
+      "get": {
+        "summary": "Форма входа",
+        "tags": [
+          "Сессия"
+        ],
+        "responses": {
+          "200": {
+            "description": "Страница входа",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Войти",
+        "tags": [
+          "Сессия"
+        ],
+        "responses": {
+          "303": {
+            "description": "Сессия создана, переход в каталог"
+          },
+          "401": {
+            "description": "Неверный логин или пароль",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "login",
+                  "password"
+                ],
+                "properties": {
+                  "login": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "summary": "Выйти",
+        "tags": [
+          "Сессия"
+        ],
+        "responses": {
+          "303": {
+            "description": "Переход на страницу входа"
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Список фильмов",
+        "tags": [
+          "Фильмы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Каталог",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Перенаправление на страницу входа"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/movies/{id}": {
+      "get": {
+        "summary": "Карточка и средний балл",
+        "tags": [
+          "Фильмы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Карточка",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Фильм не найден",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Перенаправление на страницу входа"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "example": 7
+          }
+        ]
+      }
+    },
+    "/movies/{id}/vote": {
+      "post": {
+        "summary": "Оценить фильм",
+        "tags": [
+          "Фильмы"
+        ],
+        "responses": {
+          "201": {
+            "description": "Оценка сохранена",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Недопустимый балл",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Требуется роль пользователя",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Фильм не найден",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Повторный голос",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Сервис недоступен",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Перенаправление на страницу входа"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "example": 7
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "score"
+                ],
+                "properties": {
+                  "score": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "example": 5
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin": {
+      "get": {
+        "summary": "Управление каталогом",
+        "tags": [
+          "Администратор"
+        ],
+        "responses": {
+          "200": {
+            "description": "Страница управления",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Перенаправление на страницу входа"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/admin/movies": {
+      "post": {
+        "summary": "Добавить фильм",
+        "tags": [
+          "Администратор"
+        ],
+        "responses": {
+          "303": {
+            "description": "Переход к списку или на страницу входа"
+          },
+          "400": {
+            "description": "Проверьте название и год",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "year"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1888,
+                    "maximum": 2100
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 4000
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "year"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1888,
+                    "maximum": 2100
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "photo": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPEG или PNG до 2 МБ, до 16 млн пикселей"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/movies/{id}/voters": {
+      "get": {
+        "summary": "Кто голосовал?",
+        "tags": [
+          "Администратор"
+        ],
+        "responses": {
+          "200": {
+            "description": "Страница со списком имён",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Фильм не найден",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Перенаправление на страницу входа"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "example": 7
+          }
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "summary": "Готовность HTTP-сервера",
+        "tags": [
+          "Состояние"
+        ],
+        "responses": {
+          "204": {
+            "description": "Сервер отвечает"
+          }
+        }
+      }
+    },
+    "/movies/{id}/photo": {
+      "get": {
+        "summary": "Фото фильма",
+        "tags": [
+          "Фильмы"
+        ],
+        "responses": {
+          "200": {
+            "description": "Фото",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Фильм не найден",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Перенаправление на страницу входа"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "example": 7
+          }
+        ]
+      }
+    },
+    "/admin/movies/{id}/details": {
+      "post": {
+        "summary": "Сохранить описание и фото",
+        "tags": [
+          "Администратор"
+        ],
+        "responses": {
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Фильм не найден",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Изменения сохранены или требуется вход"
+          },
+          "400": {
+            "description": "Недопустимое описание или фото"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "example": 7
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "photo": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPEG или PNG до 2 МБ, до 16 млн пикселей"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/movies/{id}/delete": {
+      "post": {
+        "summary": "Удалить фильм и все его оценки",
+        "tags": [
+          "Администратор"
+        ],
+        "responses": {
+          "403": {
+            "description": "Доступ запрещён",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Фильм не найден",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Изменения сохранены или требуется вход"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "example": 7
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "simple_film_session"
+      }
+    }
+  }
+}

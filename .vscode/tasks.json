@@ -1,0 +1,76 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Фильмы — запустить",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "compose",
+        "up",
+        "-d",
+        "--no-build",
+        "--pull",
+        "never",
+        "--wait",
+        "--wait-timeout",
+        "150"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent"
+      }
+    },
+    {
+      "label": "Фильмы — пересобрать после изменений",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "compose",
+        "up",
+        "--build",
+        "-d",
+        "--wait",
+        "--wait-timeout",
+        "150"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent"
+      }
+    },
+    {
+      "label": "Фильмы — включить Colima на Mac",
+      "type": "process",
+      "command": "colima",
+      "args": [
+        "start"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Фильмы — покрытие",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "coverage"
+      ],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Фильмы — остановить",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "compose",
+        "stop"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

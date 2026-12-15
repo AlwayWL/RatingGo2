@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package ratings.v1;
+option go_package = "github.com/AlwayWL/RatingGo/internal/pb/ratings_api";
+
+service Ratings {
+  // Сохраняет одну оценку пользователя. При успехе ответ пустой.
+  rpc SubmitRating(SubmitRatingRequest) returns (SubmitRatingResponse);
+  // Возвращает ID проголосовавших. Имена к ним подбирает каталог.
+  rpc ListVoters(ListVotersRequest) returns (ListVotersResponse);
+}
+
+message SubmitRatingRequest {
+  int64 user_id = 1;
+  int64 movie_id = 2;
+  int32 score = 3;
+}
+
+message SubmitRatingResponse {}
+
+message ListVotersRequest {
+  int64 movie_id = 1;
+}
+
+message ListVotersResponse {
+  repeated int64 user_ids = 1;
+}

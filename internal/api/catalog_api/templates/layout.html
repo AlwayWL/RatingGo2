@@ -1,0 +1,46 @@
+{{define "head"}}<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Оценки фильмов</title>
+<style>
+:root{color-scheme:light;--text:#25211e;--muted:#665d56;--paper:#fbf8f2;--white:#fffdf9;--line:#ded5c7;--accent:#8d332b;--dark:#261f24}*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+header{background:var(--dark);color:#fff7ee;padding:16px max(5%,calc((100% - 860px)/2));display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header a{color:inherit;text-decoration:none}.brand{font-family:Georgia,serif;font-size:1.55rem;font-weight:bold;white-space:nowrap}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}nav form{margin:0}nav button{background:transparent;border:1px solid #b5a3a6;padding:6px 12px}
+main{width:min(90%,860px);margin:56px auto}h1,h2{font-family:Georgia,serif;line-height:1.16}h1{font-size:clamp(2rem,7vw,3.8rem);margin:.1em 0 .45em}
+h2{font-size:1.65rem;margin:1.7em 0 .55em}p{margin:.5em 0 1.15em}a{color:var(--accent)}
+.panel{padding:24px;background:var(--white);border:1px solid var(--line);border-radius:8px;max-width:620px}
+.login{max-width:410px}label{display:block;font-weight:650;margin-bottom:14px}
+input{display:block;font:inherit;width:100%;margin-top:5px;border:1px solid #958779;border-radius:4px;padding:8px;background:var(--white);color:var(--text)}
+button{cursor:pointer;background:var(--accent);border:1px solid var(--accent);border-radius:5px;color:white;font:inherit;font-weight:650;padding:9px 15px}
+button:hover{filter:brightness(.88)}:focus-visible{outline:2px solid #0d6d85;outline-offset:3px}
+.movies{padding:0;list-style:none;border-top:1px solid var(--line)}
+.movies li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 3px;border-bottom:1px solid var(--line)}
+.movies a{font-weight:650}.hint{color:var(--muted)}.error{color:var(--accent);font-weight:650}
+.rating{font-size:1.85rem;font-weight:700;color:var(--accent)}.scores{display:flex;gap:8px;flex-wrap:wrap}
+.scores button{min-width:42px}
+textarea{display:block;width:100%;font:inherit}.poster{max-width:100%;max-height:420px;object-fit:contain}.description{white-space:pre-wrap;overflow-wrap:anywhere}details{margin-top:20px}
+</style></head>
+<body><header><a class="brand" href="/">Оценки фильмов</a>
+<nav><a href="/docs/">Swagger UI</a>{{if .User.ID}}<span>{{.User.Name}}</span>{{if eq .User.Role "admin"}}<a href="/admin">Управление</a>{{end}}<form method="post" action="/logout"><button>Выйти</button></form>{{end}}</nav></header><main>{{end}}
+{{define "foot"}}</main></body></html>{{end}}
+
+{{define "login"}}{{template "head" .}}
+<h1>Вход</h1>
+<form class="panel login" method="post" action="/login">
+{{if .Message}}<p class="error" role="alert">{{.Message}}</p>{{end}}
+<label>Логин<input name="login" required autocomplete="username"></label>
+<label>Пароль<input name="password" type="password" required autocomplete="current-password"></label>
+<button>Войти</button>
+</form>
+{{template "foot" .}}{{end}}
+
+{{define "message"}}{{template "head" .}}
+<h1>{{.Message}}</h1>
+<a href="/">К списку фильмов</a>
+{{template "foot" .}}{{end}}
+
+{{define "confirmation"}}{{template "head" .}}
+<h1>Оценка сохранена</h1>
+<p>Средний балл обновится после обработки голоса.</p>
+<a href="/movies/{{.Movie.ID}}">Вернуться к фильму</a>
+{{template "foot" .}}{{end}}

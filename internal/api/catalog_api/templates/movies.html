@@ -1,0 +1,58 @@
+{{define "details-fields"}}<label>Описание<textarea name="description" rows="4" maxlength="4000">{{.Description}}</textarea></label>
+<label>Фото (JPEG или PNG, до 2 МБ и 16 млн пикселей)<input name="photo" type="file" accept="image/jpeg,image/png"></label>{{end}}
+{{define "index"}}{{template "head" .}}
+<h1>Фильмы</h1>
+<ul class="movies">
+{{range .Movies}}<li><a href="/movies/{{.ID}}">{{.Title}}</a><span class="hint">{{.Year}} · {{.Rating}}</span></li>
+{{else}}<li>В каталоге пока нет фильмов.</li>{{end}}
+</ul>
+{{template "foot" .}}{{end}}
+
+{{define "movie"}}{{template "head" .}}
+<a href="/">Все фильмы</a>
+<h1>{{.Movie.Title}}</h1>
+<p class="hint">{{.Movie.Year}} · Фильм № {{.Movie.ID}}</p>
+{{if .Movie.HasPhoto}}<img class="poster" src="/movies/{{.Movie.ID}}/photo" alt="Фото фильма «{{.Movie.Title}}»">{{end}}
+{{if .Movie.Description}}<p class="description">{{.Movie.Description}}</p>{{end}}
+<section class="panel" aria-label="Рейтинг"><div class="hint">Средний балл</div>
+<p class="rating">{{.Movie.Rating}}</p>
+{{if eq .User.Role "user"}}
+<form method="post" action="/movies/{{.Movie.ID}}/vote">
+<p>Ваша оценка</p>
+<div class="scores">
+<button name="score" value="1">1</button><button name="score" value="2">2</button><button name="score" value="3">3</button><button name="score" value="4">4</button><button name="score" value="5">5</button>
+</div></form>
+{{end}}
+{{if eq .User.Role "admin"}}<a href="/admin/movies/{{.Movie.ID}}/voters">Кто голосовал?</a>{{end}}
+</section>
+{{if eq .User.Role "admin"}}
+<h2>Редактирование фильма</h2>
+<form class="panel" method="post" enctype="multipart/form-data" action="/admin/movies/{{.Movie.ID}}/details">
+{{template "details-fields" .Movie}}
+<button>Сохранить изменения</button></form>
+<details><summary>Удалить фильм</summary><p>Удалить «{{.Movie.Title}}» вместе со всеми оценками? Отменить удаление нельзя.</p>
+<form method="post" action="/admin/movies/{{.Movie.ID}}/delete"><button>Подтвердить удаление</button></form></details>
+{{end}}
+{{template "foot" .}}{{end}}
+
+{{define "admin"}}{{template "head" .}}
+<h1>Управление каталогом</h1>
+<form class="panel" method="post" enctype="multipart/form-data" action="/admin/movies">
+<label>Название<input name="title" maxlength="120" required></label>
+<label>Год<input name="year" type="number" min="1888" max="2100" required></label>
+{{template "details-fields" .Movie}}
+<button>Добавить фильм</button>
+</form>
+<h2>Фильмы</h2>
+<ul class="movies">
+{{range .Movies}}<li><a href="/movies/{{.ID}}">{{.Title}}</a><a href="/admin/movies/{{.ID}}/voters">Кто голосовал?</a></li>
+{{else}}<li>В каталоге пока нет фильмов.</li>{{end}}
+</ul>
+{{template "foot" .}}{{end}}
+
+{{define "voters"}}{{template "head" .}}
+<a href="/admin">Управление каталогом</a>
+<h1>Кто голосовал?</h1>
+<p>{{.Movie.Title}}</p>
+<ul class="movies">{{range .Names}}<li>{{.}}</li>{{else}}<li>Пока нет оценок.</li>{{end}}</ul>
+{{template "foot" .}}{{end}}

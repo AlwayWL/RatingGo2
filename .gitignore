@@ -1,0 +1,9 @@
+.vscode/*
+!.vscode/tasks.json
+.env
+bin/
+*.exe
+*.test
+coverage
+coverage.out
+.DS_Store
